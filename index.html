@@ -1,0 +1,264 @@
+<!doctype html>
+<html>
+  <head>
+    <meta charset="utf-8" />
+    <title>PULSE 120'</title>
+
+    <!-- Fonts from Google Fonts:
+         Rajdhani = thin "techy" headings (Midnight theme)
+         Archivo  = heavy, extra-wide headings (Trackday theme). The
+                    "wdth" part loads its width range, so CSS can
+                    stretch it with font-stretch.
+         Russo One = wide, bold, sporty logo, score and numbers
+                     (Light + Dark themes)
+         Inter     = plain text in every theme -->
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Rajdhani:wght@400;500;600&family=Archivo:wdth,wght@62..125,100..900&family=Russo+One&family=Inter:wght@400;500&display=swap"
+      rel="stylesheet"
+    />
+
+    <link rel="stylesheet" href="css/style.css" />
+    <script src="libraries/p5.min.js"></script>
+  </head>
+
+  <!-- data-theme picks the theme from style.css -->
+  <body data-theme="light">
+    <!-- ============ TOP BAR: logo + scoreboard ============ -->
+    <header class="topbar">
+      <div class="logo">PULSE 120'</div>
+
+      <div class="scoreboard">
+        <!-- Crests: filled in by js/stats.js (crest, name, score, name, crest) -->
+        <span class="score-crest" id="home-crest"></span>
+        <!-- Team name, with its formation at this moment underneath
+             (filled in by js/stats.js) -->
+        <div class="team-block">
+          <span class="team home" id="home-name">HOME</span>
+          <span class="formation" id="home-formation"></span>
+        </div>
+        <!-- Score, with the period (or at the end, the penalty
+             result) underneath. Filled in by js/stats.js -->
+        <div class="score-block">
+          <span class="score" id="score">0 – 0</span>
+          <span class="score-note" id="score-note"></span>
+        </div>
+        <div class="team-block">
+          <span class="team away" id="away-name">AWAY</span>
+          <span class="formation" id="away-formation"></span>
+        </div>
+        <span class="score-crest" id="away-crest"></span>
+      </div>
+
+      <div class="topbar-right">
+        <!-- Theme switch. Each button says which theme it turns on
+             in its data-theme-choice. sketch.js makes them work. -->
+        <div class="theme-switch">
+          <button data-theme-choice="light">Light</button>
+          <button data-theme-choice="dark">Dark</button>
+          <!-- Switched off for now. To bring one back, move its
+               button out of this comment.
+          <button data-theme-choice="midnight">Midnight</button>
+          <button data-theme-choice="trackday">Trackday</button>
+          -->
+        </div>
+        <div class="minute" id="minute">0'</div>
+      </div>
+    </header>
+
+    <!-- ============ MAIN AREA: teams | 3D view | stats ============ -->
+    <main class="layout">
+      <!-- Teams and players. The tabs and the list are empty here:
+           js/teams.js fills them in from its data. -->
+      <aside class="panel teams">
+        <h2>Teams</h2>
+        <div class="team-tabs" id="team-tabs"></div>
+
+        <div class="player-actions">
+          <span class="label">Show on pitch</span>
+          <div>
+            <button id="select-all">All</button>
+            <button id="select-none">None</button>
+          </div>
+        </div>
+
+        <ul class="player-list" id="player-list"></ul>
+      </aside>
+
+      <!-- p5 will put its canvas inside this box -->
+      <section class="panel" id="pitch-view">
+        <!-- Which events to show on the pitch (js/sketch.js).
+             "on" buttons are filled; click to switch. -->
+        <div class="layer-buttons">
+          <!-- How the events are drawn: one or both (never neither).
+               data-view = the name in "layers" in js/sketch.js -->
+          <div class="view-switch">
+            <button data-view="heat">3D hills</button>
+            <button data-view="lines">Lines</button>
+          </div>
+          <span class="layer-divider"></span>
+          <button data-layer="players">Players</button>
+          <button data-layer="pass">Passes</button>
+          <button data-layer="shot">Shots</button>
+          <button data-layer="fouls">Fouls &amp; cards</button>
+          <button data-layer="other">Other actions</button>
+        </div>
+        <!-- The card of the player you clicked last. Hidden until
+             then; js/teams.js fills it in. -->
+        <div class="player-card" id="player-card" hidden></div>
+
+        <div class="hint">Drag to rotate · Space + drag to slide · Scroll to zoom · Double-click to reset</div>
+        <!-- Who's on the ball + the latest pass / shot / goal.
+             Folded = a small pill; click it to open the card (and the
+             ring on the pitch). The header folds it back.
+             #ball-content is filled by updateBallCard() in js/stats.js -->
+        <div class="ball-card" id="ball-card">
+          <button class="ball-toggle" id="ball-toggle">
+            <span class="ball-dot"></span>
+            <span class="label">On the ball</span>
+            <span class="ball-sign" aria-hidden="true">+</span>
+          </button>
+          <div class="ball-body">
+            <div class="ball-inner" id="ball-content"></div>
+          </div>
+        </div>
+        <!-- Shown during gaps in the data (penalties, goals, injuries):
+             js/stats.js switches it on and off -->
+        <div class="play-status" id="play-status" hidden>Play stopped</div>
+      </section>
+
+      <aside class="panel stats">
+        <h2>Match stats</h2>
+
+        <!-- Each stat row: home value | label | away value, plus a bar.
+             js/stats.js fills them in, using the ids:
+             home-NAME, away-NAME and bar-NAME. -->
+        <div class="stat">
+          <div class="stat-row">
+            <span id="home-actions">–</span>
+            <span class="label">Actions</span>
+            <span id="away-actions">–</span>
+          </div>
+          <div class="bar"><div class="bar-home" id="bar-actions"></div></div>
+        </div>
+
+        <div class="stat">
+          <div class="stat-row">
+            <span id="home-shots">–</span>
+            <span class="label">Shots</span>
+            <span id="away-shots">–</span>
+          </div>
+          <div class="bar"><div class="bar-home" id="bar-shots"></div></div>
+        </div>
+
+        <div class="stat">
+          <div class="stat-row">
+            <span id="home-xg">–</span>
+            <span class="label">Expected goals (xG)</span>
+            <span id="away-xg">–</span>
+          </div>
+          <div class="bar"><div class="bar-home" id="bar-xg"></div></div>
+        </div>
+
+        <div class="stat">
+          <div class="stat-row">
+            <span id="home-passes">–</span>
+            <span class="label">Passes</span>
+            <span id="away-passes">–</span>
+          </div>
+          <div class="bar"><div class="bar-home" id="bar-passes"></div></div>
+        </div>
+
+        <div class="stat">
+          <div class="stat-row">
+            <span id="home-fouls">–</span>
+            <span class="label">Fouls</span>
+            <span id="away-fouls">–</span>
+          </div>
+          <div class="bar"><div class="bar-home" id="bar-fouls"></div></div>
+        </div>
+
+        <div class="stat">
+          <div class="stat-row">
+            <span id="home-yellows">–</span>
+            <span class="label">Yellow cards</span>
+            <span id="away-yellows">–</span>
+          </div>
+          <div class="bar"><div class="bar-home" id="bar-yellows"></div></div>
+        </div>
+
+        <div class="stat">
+          <div class="stat-row">
+            <span id="home-reds">–</span>
+            <span class="label">Red cards</span>
+            <span id="away-reds">–</span>
+          </div>
+          <div class="bar"><div class="bar-home" id="bar-reds"></div></div>
+        </div>
+
+        <!-- Heat legend: each team's colour, pale (quiet) to deep (busy).
+             Same scale as the hills in js/heatmap.js -->
+        <div class="legend">
+          <span class="label">Heat</span>
+          <div class="legend-row">
+            <span class="legend-team">ARG</span>
+            <div class="legend-bar home"></div>
+          </div>
+          <div class="legend-row">
+            <span class="legend-team">FRA</span>
+            <div class="legend-bar away"></div>
+          </div>
+          <div class="legend-ends"><span>Quiet</span><span>Busy</span></div>
+        </div>
+
+        <!-- StatsBomb's terms ask for credit wherever the data is shown -->
+        <p class="credit">Data: StatsBomb Open Data</p>
+      </aside>
+    </main>
+
+    <!-- ============ BOTTOM: the timeline (js/timeline.js) ============ -->
+    <footer class="panel timeline">
+      <!-- One button, two icons: CSS shows one or the other -->
+      <button class="play-button" id="play-button" aria-label="Pause">
+        <svg class="icon-play" viewBox="0 0 16 16"><path d="M4 2 L14 8 L4 14 Z" /></svg>
+        <svg class="icon-pause" viewBox="0 0 16 16"><path d="M3 2 H7 V14 H3 Z M9 2 H13 V14 H9 Z" /></svg>
+      </button>
+
+      <div class="timeline-body">
+        <!-- Goal dots above the track -->
+        <div class="timeline-row" id="timeline-goals"></div>
+        <!-- The slider itself. min/max are in seconds of play -->
+        <input type="range" id="time-slider" min="0" max="100" step="1" value="0" />
+        <!-- The four periods under the track -->
+        <div class="timeline-row" id="timeline-periods"></div>
+      </div>
+
+      <label class="speed">
+        <span class="label">Speed</span>
+        <select id="speed">
+          <!-- value = match seconds per real second (js/timeline.js).
+               1 = real time: the match plays as long as it really lasted -->
+          <option value="1">1× (real time)</option>
+          <option value="2" selected>2×</option>
+          <option value="4">4×</option>
+          <option value="10">10×</option>
+          <option value="20">20×</option>
+        </select>
+      </label>
+    </footer>
+
+    <!-- The match data, stored as .js files (not .json) so the page
+         also works when you just double-click index.html -->
+    <script src="data/match.js"></script>
+    <script src="data/lineups.js"></script>
+
+    <!-- Order matters: sketch.js uses things from the other files -->
+    <script src="js/teams.js"></script>
+    <script src="js/stats.js"></script>
+    <script src="js/timeline.js"></script>
+    <script src="js/heatmap.js"></script>
+    <script src="js/lineups.js"></script>
+    <script src="js/sketch.js"></script>
+  </body>
+</html>

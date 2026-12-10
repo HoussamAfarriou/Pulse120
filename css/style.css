@@ -1,0 +1,1385 @@
+/* =============================================================
+   THEMES
+   Every colour, font and corner size is a variable. A theme is
+   just a different set of values for the same variables.
+   The <body> tag in index.html says which theme is active, e.g.
+   <body data-theme="trackday">, and switching themes only changes
+   that one word.
+
+   The 3D pitch reads its colours from here too (--pitch-surface,
+   --pitch-line), and later the heatmap will use --heat-1 to --heat-5
+   (from "a little activity" to "the most activity").
+
+   Themes in use: LIGHT and DARK (clean, black & white).
+   Switched off (buttons hidden in index.html): MIDNIGHT, TRACKDAY.
+   ============================================================= */
+
+/* ---------- Theme 1: MIDNIGHT (the original dark look) ----------
+   ":root" = the defaults, used when no other theme matches. */
+:root,
+body[data-theme="midnight"] {
+  --page-bg: #0a0a0a;
+  --panel: #121214;
+  --panel-pattern: none;
+  --border: #26262b;
+  --text: #f2f2f2;
+  --muted: #8a8a92;
+  --home: #ff2a2a; /* red */
+  --away: #9b30ff; /* purple */
+  --score-bg: #121214;
+  --score-text: #f2f2f2;
+  --on-home: #ffffff; /* text colour ON the home colour (crests, icons) */
+  --on-away: #ffffff;
+  --hover-bg: rgba(0, 0, 0, 0.04); /* tint behind selected items */
+
+  /* The plain text font, for everything that isn't a big number or
+     the logo. Set once here, used everywhere with var(--font-text). */
+  --font-text: "Inter", sans-serif;
+
+  --font-display: "Rajdhani", sans-serif;
+  --display-weight: 600;
+  --display-stretch: 100%;
+  --radius: 10px;
+
+  /* Section headings ("MATCH STATS", "TEAMS") */
+  --heading-font: var(--font-display);
+  --heading-weight: var(--display-weight);
+  --heading-size: 18px;
+
+  /* Small labels ("POSSESSION"): with or without a pill outline */
+  --label-border: 1px solid var(--muted);
+  --label-padding: 3px 12px;
+
+  --stat-size: 18px; /* the stat numbers */
+  --logo-border: 4px solid var(--home); /* the line left of the logo */
+
+  --pitch-surface: #1c1c20;
+  --pitch-line: #96d2ff;
+
+  /* Team colours for the DATA: the pitch (player markers, action
+     dots) and the match stats (numbers and bars).
+     Set here once, so every theme uses them.
+     Home = Argentina, away = France. Swap the two to swap colours. */
+  --data-home: #ff2a2a; /* red = Argentina */
+  --data-away: #1f5bff; /* blue = France */
+
+  /* Which version of the team badges to use:
+     colour = argentina.svg, black = argentina-black.svg,
+     white = argentina-white.svg (read by js/teams.js) */
+  --badge: colour;
+
+  --heat-1: #1e3cff;
+  --heat-2: #5b36ff;
+  --heat-3: #9b30ff;
+  --heat-4: #cd2d95;
+  --heat-5: #ff2a2a;
+}
+
+/* ---------- Theme 2: TRACKDAY (from the race-schedule poster) ----------
+   Off-white cards on a blue-to-orange streaky background, heavy wide
+   lettering, navy badges, outlined pill labels. */
+body[data-theme="trackday"] {
+  /* A smooth colour fade from left to right ("90deg"):
+     deep blue, sky blue, orange, amber. The % says where along the
+     page each colour sits; the browser blends between them. */
+  --page-bg: linear-gradient(90deg, #0f2747 0%, #1f4f8a 45%, #3b78b8 62%, #ff6a13 84%, #ffb21a 100%);
+
+  --panel: #ececec;
+  /* The faint grid on the cards: one set of vertical lines and one
+     set of horizontal lines, each 1px every 40px (see .panel). */
+  --panel-pattern:
+    linear-gradient(90deg, rgba(0, 0, 0, 0.045) 1px, transparent 1px),
+    linear-gradient(0deg, rgba(0, 0, 0, 0.045) 1px, transparent 1px);
+  --border: #d4d4d8;
+  --text: #121214;
+  --muted: #5f5f66;
+  --home: #ff6a13; /* orange */
+  --away: #1c2a44; /* navy */
+  --score-bg: #1c2a44;
+  --score-text: #ffffff;
+
+  --font-display: "Archivo", sans-serif;
+  --display-weight: 900;
+  --display-stretch: 125%; /* extra wide letters */
+  --radius: 22px;
+  /* Variables built from OTHER variables are worked out where
+     they're written, so these must be repeated here to pick up
+     Trackday's font and colour, not Midnight's. */
+  --heading-font: var(--font-display);
+  --heading-weight: var(--display-weight);
+  --logo-border: 4px solid var(--home);
+
+  --pitch-surface: #e0e0e3;
+  --pitch-line: #15171c;
+
+  --heat-1: #3b78b8; /* sky blue */
+  --heat-2: #9c7a6a;
+  --heat-3: #ff6a13; /* orange */
+  --heat-4: #ff9616;
+  --heat-5: #ffc21a; /* amber */
+}
+
+/* ---------- Themes 3 + 4: LIGHT and DARK (clean, sophisticated) ----------
+   From the "Future Mobility" reference: lots of empty space, hairline
+   lines, tall condensed numbers, tiny uppercase labels, and NO colour
+   anywhere except the heat. Because everything else is black and
+   white, the heatmap is the only colourful thing on the page, so
+   your eye goes straight to it.
+
+   The two share most values, so they're written once for both
+   (the comma means "this rule is for both themes"), and then each
+   one only lists what's different. */
+body[data-theme="light"],
+body[data-theme="dark"] {
+  --panel-pattern: none;
+  --radius: 4px; /* almost square corners: crisp, not playful */
+
+  /* Russo One: a wide, bold, sporty font, for the logo, score and
+     big numbers. Chosen from the font tests. */
+  --font-display: "Russo One", sans-serif;
+  --display-weight: 400; /* Russo One only comes in one weight */
+  --display-stretch: 100%;
+
+  /* Headings in the plain text font, small and spaced out */
+  --heading-font: var(--font-text);
+  --heading-weight: 500;
+  --heading-size: 12px;
+
+  /* Labels: plain text, no pill */
+  --label-border: none;
+  --label-padding: 0;
+
+  --stat-size: 28px;
+  /* The red bar from your proposal slides: the one touch of colour
+     outside the heatmap, so it stays special. */
+  --logo-border: 4px solid #ff2a2a;
+  --score-bg: transparent;
+
+  /* The heat: the classic "jet" scale from the reference,
+     blue → cyan → yellow → orange → red */
+  --heat-1: #1d2bff;
+  --heat-2: #00c8ff;
+  --heat-3: #ffe600;
+  --heat-4: #ff7a00;
+  --heat-5: #ff1e00;
+}
+
+body[data-theme="light"] {
+  /* Tells the browser this theme is light, so the parts IT draws
+     (dropdown lists, scrollbars) are drawn light too */
+  color-scheme: light;
+  --page-bg: #f3f3f1; /* warm off-white */
+  --panel: #ffffff;
+  --border: #e4e4e2; /* hairlines: barely there */
+  --text: #0b0b0b;
+  --muted: #8c8c8c;
+  --home: #0b0b0b; /* black */
+  --on-home: #ffffff;
+  --away: #b4b4b4; /* grey */
+  --on-away: #0b0b0b;
+  --score-text: #0b0b0b;
+  --hover-bg: rgba(0, 0, 0, 0.04);
+
+  --pitch-surface: #ffffff;
+  --pitch-line: #c9c9c9;
+
+  --badge: colour; /* full-colour badges (black version: black) */
+}
+
+body[data-theme="dark"] {
+  /* ...and this one dark: dark dropdowns and scrollbars */
+  color-scheme: dark;
+  --page-bg: #000000;
+  --panel: #0a0a0a;
+  --border: #1f1f1f;
+  --text: #f5f5f5;
+  --muted: #7a7a7a;
+  --home: #f5f5f5; /* white */
+  --on-home: #000000;
+  --away: #5c5c5c; /* grey */
+  --on-away: #ffffff;
+  --score-text: #f5f5f5;
+  --hover-bg: rgba(255, 255, 255, 0.06);
+
+  --pitch-surface: #0a0a0a;
+  --pitch-line: #3d3d3d;
+
+  --badge: colour; /* full-colour badges (white version: white) */
+}
+
+
+/* =============================================================
+   LAYOUT AND COMPONENTS
+   Everything below only uses the variables, so it works for
+   every theme.
+   ============================================================= */
+
+* {
+  box-sizing: border-box; /* padding stays inside an element's size */
+}
+
+/* The page is a grid of 3 rows: top bar, main area, timeline.
+   "1fr" means "take all the space that's left". */
+body {
+  margin: 0;
+  height: 100vh;
+  display: grid;
+  grid-template-rows: auto 1fr auto;
+  gap: 12px;
+  padding: 12px;
+  background: var(--page-bg);
+  color: var(--text);
+  font-family: var(--font-text);
+  overflow: hidden;
+}
+
+/* Text in the "display" font: logo, score, minute, stat numbers */
+.logo,
+.scoreboard,
+.minute,
+.stat-row > span:not(.label) {
+  font-family: var(--font-display);
+  font-weight: var(--display-weight);
+  font-stretch: var(--display-stretch);
+}
+
+/* Section headings use their own font settings */
+.stats h2,
+.teams h2 {
+  font-family: var(--heading-font);
+  font-weight: var(--heading-weight);
+  font-size: var(--heading-size);
+}
+
+/* A shared "card" look for every box */
+.panel {
+  background-color: var(--panel);
+  background-image: var(--panel-pattern);
+  background-size: 40px 40px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+}
+
+/* ---------- Top bar ---------- */
+/* Three columns: logo | scoreboard | theme + minute.
+   "1fr auto 1fr" = the two sides always get EQUAL widths and the
+   scoreboard sits in the exact middle. So when the minute grows
+   ("45'" → "45+3'"), only the right side changes inside its own
+   column: the scoreboard doesn't move. */
+.topbar {
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
+  align-items: center;
+  padding: 10px 16px;
+}
+
+.topbar .logo {
+  justify-self: start; /* left edge of its column */
+}
+
+.topbar-right {
+  justify-self: end; /* right edge of its column */
+}
+
+.logo {
+  font-size: 26px;
+  letter-spacing: 2px;
+  border-left: var(--logo-border);
+  padding-left: 12px;
+}
+
+.scoreboard {
+  display: flex;
+  align-items: center;
+  gap: 18px;
+  font-size: 20px;
+}
+
+.score {
+  font-size: 26px;
+  padding: 2px 16px;
+  background: var(--score-bg);
+  color: var(--score-text);
+  border: 1px solid var(--border);
+  border-radius: 6px;
+}
+
+/* Crests beside the team names. A fixed height keeps both the same
+   size; width: auto keeps each crest's own shape (no stretching). */
+.score-crest {
+  display: flex; /* removes the small gap under an inline image */
+}
+.score-crest img {
+  height: 34px;
+  width: auto;
+}
+
+.team.home { color: var(--home); }
+.team.away { color: var(--away); }
+
+/* Score on top, penalty result in small text underneath */
+.score-block {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  /* A FIXED width, wide enough for the longest note ("4 – 2 on
+     penalties"). Without it the block grows and shrinks with the
+     note text, and pushes the team names sideways. */
+  width: 160px;
+}
+
+/* Team name with its formation underneath, both centred */
+.team-block {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+/* The formation ("4-3-3"): small and quiet, like the note under the
+   score, so the two lines under the scoreboard match */
+.formation,
+.score-note {
+  white-space: nowrap; /* never wrap onto 2 lines */
+  font-family: var(--font-text);
+  font-size: 11px;
+  font-weight: 500;
+  letter-spacing: 1.5px;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+
+.topbar-right {
+  display: flex;
+  align-items: center;
+  gap: 20px;
+}
+
+.minute {
+  font-size: 26px;
+  /* Room for the longest minute, "120+4'", reserved from the start.
+     em = the font size, so 5.5em = 143px at 26px. The text sits on
+     the right and grows to the left INSIDE this space, so the
+     Light/Dark switch next to it never moves. */
+  width: 5.5em;
+  text-align: right;
+}
+
+/* ---------- Theme switch ---------- */
+.theme-switch {
+  display: flex;
+  border: 1px solid var(--border);
+  border-radius: 999px; /* huge radius = fully round ends, a "pill" */
+  overflow: hidden;
+}
+
+.theme-switch button {
+  background: transparent;
+  color: var(--muted);
+  border: none;
+  padding: 6px 14px;
+  font: inherit;
+  font-size: 12px;
+  text-transform: uppercase;
+  letter-spacing: 1px;
+  cursor: pointer;
+}
+
+/* The chosen button gets the "active" class from sketch.js */
+.theme-switch button.active {
+  background: var(--text);
+  color: var(--panel);
+}
+
+/* ---------- Main area: 3 columns ---------- */
+/* Teams panel 270px | the 3D view gets the rest ("1fr") | stats 300px */
+.layout {
+  display: grid;
+  grid-template-columns: 270px 1fr 300px;
+  gap: 12px;
+  min-height: 0; /* lets the grid row shrink to fit the window */
+}
+
+/* The box the p5 canvas lives in */
+#pitch-view {
+  position: relative;
+  overflow: hidden;
+  min-height: 0;
+}
+
+/* Put the canvas on top of the box instead of inside the page flow,
+   so its size can never push the layout bigger. */
+#pitch-view canvas {
+  position: absolute;
+  top: 0;
+  left: 0;
+  cursor: grab;
+}
+
+/* Layer buttons, floating over the top-left of the pitch */
+.layer-buttons {
+  position: absolute;
+  top: 14px;
+  left: 16px;
+  z-index: 10; /* well above the canvas */
+  display: flex;
+  gap: 6px;
+}
+
+.layer-buttons button {
+  background: var(--panel);
+  color: var(--muted);
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  padding: 5px 12px;
+  font: inherit;
+  font-size: 11px;
+  text-transform: uppercase;
+  letter-spacing: 1.5px;
+  cursor: pointer;
+}
+
+/* Switched on: filled, like the active theme button */
+.layer-buttons button.on {
+  background: var(--text);
+  color: var(--panel);
+  border-color: var(--text);
+}
+
+/* The view switch: two buttons joined into one pill. The first is
+   only rounded on the left, the last only on the right, and the
+   -1px makes their borders overlap into one line. */
+.view-switch {
+  display: flex;
+}
+.view-switch button:first-child {
+  border-radius: 999px 0 0 999px;
+}
+.view-switch button:last-child {
+  border-radius: 0 999px 999px 0;
+  margin-left: -1px;
+}
+
+/* A thin upright line between the switch and the filter buttons */
+.layer-divider {
+  width: 1px;
+  margin: 3px 4px;
+  background: var(--border);
+}
+
+/* ---------- Player card (top-right of the pitch) ---------- */
+.player-card {
+  position: absolute;
+  top: 14px;
+  right: 16px;
+  z-index: 10;
+  width: 250px;
+  padding: 16px 18px;
+  background: var(--panel);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  /* A thin line in the team's data colour along the top */
+  border-top: 3px solid var(--data-home);
+}
+
+.player-card.away {
+  border-top-color: var(--data-away);
+}
+
+/* The hidden attribute must win over display rules */
+.player-card[hidden] {
+  display: none;
+}
+
+/* ---------- "On the ball" card (bottom-right of the pitch) ---------- */
+/* Same look as the player card: panel colour, hairline border and a
+   line in the team's data colour along the top */
+.ball-card {
+  position: absolute;
+  bottom: 12px;
+  right: 16px;
+  z-index: 10;
+  width: 260px;
+  padding: 10px 16px 12px;
+  background: var(--panel);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  border-top: 3px solid var(--data-home);
+  overflow: hidden; /* the content is cut off while it folds away */
+  /* THE ANIMATION: when any of these change (between open and
+     folded), the browser slides smoothly from the old value to the
+     new one over 0.35 s instead of jumping. "ease" = starts and ends
+     gently. */
+  transition:
+    width 0.35s ease,
+    padding 0.35s ease,
+    border-radius 0.35s ease,
+    border-top-color 0.35s ease;
+}
+
+.ball-card.away {
+  border-top-color: var(--data-away);
+}
+
+/* FOLDED: a small pill, like the other buttons on the pitch */
+.ball-card.folded {
+  width: 150px;
+  padding: 6px 14px;
+  border-radius: 999px;
+  border-top-color: var(--border);
+}
+
+/* The header (folded: the whole pill). A button, so it's clickable */
+.ball-toggle {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  width: 100%;
+  padding: 0;
+  background: none;
+  border: none;
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+}
+
+/* A small dot in the team colour of whoever's on the ball */
+.ball-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--muted);
+}
+.ball-card.home .ball-dot { background: var(--data-home); }
+.ball-card.away .ball-dot { background: var(--data-away); }
+
+/* "+" when folded (open me), turned into "×" when open (close me):
+   the same sign, rotated 45°, smoothly */
+.ball-sign {
+  margin-left: auto; /* pushed to the right end */
+  font-size: 16px;
+  line-height: 1;
+  color: var(--muted);
+  transform: rotate(45deg);
+  transition: transform 0.35s ease;
+}
+.ball-card.folded .ball-sign {
+  transform: rotate(0deg);
+}
+
+/* THE BODY: opens and closes smoothly. Height "auto" can't be
+   animated, so we use a trick: a grid with one row, whose size goes
+   from 0fr (no room) to 1fr (all the room the content needs). Grid
+   rows CAN be animated. */
+.ball-body {
+  display: grid;
+  grid-template-rows: 1fr;
+  opacity: 1;
+  transition:
+    grid-template-rows 0.35s ease,
+    opacity 0.25s ease;
+}
+.ball-card.folded .ball-body {
+  grid-template-rows: 0fr;
+  opacity: 0;
+}
+.ball-inner {
+  min-height: 0; /* lets the row shrink all the way to 0 */
+  overflow: hidden;
+}
+
+/* Photo + name + "#10 · Argentina" */
+.ball-player {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-top: 10px;
+}
+
+/* Before kick-off */
+.ball-empty {
+  margin-top: 10px;
+  font-size: 13px;
+  color: var(--muted);
+}
+
+.ball-player .player-icon {
+  width: 40px;
+  height: 40px;
+  font-size: 15px;
+}
+
+.ball-name {
+  font-family: var(--font-display);
+  font-weight: var(--display-weight);
+  font-size: 17px;
+  line-height: 1.1;
+  margin-bottom: 2px;
+}
+
+/* "Last pass  Messi → Di María", under a hairline */
+.ball-last {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  margin-top: 10px;
+  padding-top: 8px;
+  border-top: 1px solid var(--border);
+}
+
+.ball-text {
+  font-size: 13px;
+  /* A long pair of names stays on one line, ending in "…" */
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+/* A goal: the "GOAL" title in the logo red, so it jumps out */
+.ball-last.goal .label {
+  color: #ff2a2a;
+  font-weight: 500;
+}
+
+.card-close {
+  position: absolute;
+  top: 6px;
+  right: 8px;
+  background: none;
+  border: none;
+  color: var(--muted);
+  font-size: 18px;
+  cursor: pointer;
+}
+
+.card-head {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 14px;
+}
+
+/* A bigger photo on the card than in the list */
+.card-head .player-icon {
+  width: 46px;
+  height: 46px;
+  font-size: 16px;
+}
+
+.card-name {
+  font-family: var(--font-display);
+  font-weight: var(--display-weight);
+  font-size: 20px;
+  line-height: 1.1;
+  margin-bottom: 3px;
+}
+
+.card-head .label {
+  font-size: 10px;
+  letter-spacing: 1px;
+}
+
+/* One row per stat: label left, number right, hairline between */
+.card-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  padding: 6px 0;
+  border-top: 1px solid var(--border);
+  font-family: var(--font-display);
+  font-weight: var(--display-weight);
+  font-size: 18px;
+}
+
+.card-row small {
+  font-family: var(--font-text);
+  font-size: 12px;
+  color: var(--muted);
+  margin-left: 4px;
+}
+
+.card-breakdown {
+  font-size: 11px;
+  color: var(--muted);
+  margin-top: 2px;
+}
+
+.hint {
+  position: absolute;
+  bottom: 12px;
+  left: 16px;
+  z-index: 1; /* above the canvas */
+  font-size: 13px;
+  color: var(--muted);
+  pointer-events: none; /* clicks go through it to the canvas */
+}
+
+/* "Play stopped": a small pill at the bottom middle of the pitch */
+.play-status {
+  position: absolute;
+  bottom: 12px;
+  left: 50%;
+  transform: translateX(-50%); /* centre it on its own middle */
+  z-index: 1;
+  /* INVERTED colours: the page's text colour as the background and
+     the panel colour as the text. Light mode = black pill, white
+     text; Dark mode = white pill, black text. Maximum contrast in
+     both, like the selected buttons. */
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 14px;
+  border-radius: 999px;
+  background: var(--text);
+  color: var(--panel);
+  font-weight: 500; /* the boldest Inter weight index.html loads */
+  font-size: 11px;
+  text-transform: uppercase;
+  letter-spacing: 1.5px;
+  pointer-events: none;
+}
+
+/* A small red dot in front of the text (the logo's red), gently
+   pulsing, like a "live" signal: something is going on. ::before
+   adds an element before the text without touching the HTML. */
+.play-status::before {
+  content: "";
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: #ff2a2a;
+  animation: status-pulse 1.2s ease-in-out infinite;
+}
+
+/* The pulse: fully visible → faded → fully visible, forever */
+@keyframes status-pulse {
+  50% {
+    opacity: 0.3;
+  }
+}
+
+.play-status[hidden] {
+  display: none;
+}
+
+/* ---------- Teams panel ---------- */
+/* A column: heading, tabs, buttons, then the list fills the rest
+   and scrolls if it's too long. */
+.teams {
+  padding: 22px;
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+}
+
+.team-tabs {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+  margin-bottom: 18px;
+}
+
+.team-tab {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  padding: 12px 6px;
+  background: transparent;
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  color: var(--text);
+  font: inherit;
+  font-size: 13px;
+  cursor: pointer;
+}
+
+.team-tab.active {
+  border-color: var(--text);
+  background: var(--hover-bg);
+}
+
+/* A team whose data is hidden from the pitch: faded out, but still
+   clickable to bring it back */
+.team-tab.dimmed {
+  opacity: 0.35;
+}
+.team-tab.dimmed:hover {
+  opacity: 0.7;
+}
+
+/* Placeholder crest: a shield shape made only with rounded corners.
+   The 8 values = horizontal / vertical roundness of each corner. */
+.crest {
+  width: 46px;
+  height: 52px;
+  display: grid;
+  place-items: center; /* centre the letters */
+  border-radius: 50% 50% 50% 50% / 25% 25% 75% 75%;
+  font-family: var(--font-display);
+  font-weight: var(--display-weight);
+  font-size: 12px;
+}
+
+/* Background = team colour, letters = the colour that reads ON it
+   (white on black, black on white...) */
+.team-tab.home .crest { background: var(--home); color: var(--on-home); }
+.team-tab.away .crest { background: var(--away); color: var(--on-away); }
+
+.player-actions {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 10px;
+}
+
+.player-actions button {
+  background: transparent;
+  border: none;
+  color: var(--muted);
+  font: inherit;
+  font-size: 13px;
+  cursor: pointer;
+  text-decoration: underline;
+}
+
+.player-list {
+  list-style: none; /* no bullet points */
+  margin: 0;
+  padding: 0 8px 0 0; /* a little room between the rows and the scroll line */
+  overflow-y: auto;
+  flex: 1;
+}
+
+/* THE SCROLLBAR: just a thin line, no arrows, no box.
+   Browsers style scrollbars in two different ways, so we write both.
+
+   Chrome, Edge, Safari: "::-webkit-scrollbar" pseudo-elements.
+     scrollbar        = the whole bar: we make it 3px wide
+     scrollbar-track  = the groove it slides in: invisible
+     scrollbar-thumb  = the part you drag: a rounded line in the
+                        hairline colour, darker on hover */
+.player-list::-webkit-scrollbar {
+  width: 3px;
+}
+.player-list::-webkit-scrollbar-track {
+  background: transparent;
+}
+.player-list::-webkit-scrollbar-thumb {
+  background: var(--border);
+  border-radius: 999px;
+}
+.player-list:hover::-webkit-scrollbar-thumb {
+  background: var(--muted);
+}
+
+/* Firefox: the standard properties. Inside @supports so only
+   Firefox uses them: newer Chrome would otherwise read these
+   INSTEAD of the 3px line above, and its "thin" is thicker. */
+@supports (-moz-appearance: none) {
+  .player-list {
+    scrollbar-width: thin;
+    scrollbar-color: var(--border) transparent; /* line, then track */
+  }
+  .player-list:hover {
+    scrollbar-color: var(--muted) transparent;
+  }
+}
+
+.player {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 7px 8px;
+  border-radius: 12px;
+  border: 1px solid transparent;
+  cursor: pointer;
+}
+
+/* Hover: a light tint, so you can see what you're pointing at */
+.player:hover {
+  background: var(--hover-bg);
+}
+
+/* Selected: an outline and the tint. Everything stays fully
+   visible; only the frame shows who's switched on. */
+.player.selected {
+  border-color: var(--text);
+  background: var(--hover-bg);
+}
+
+/* The round player icon with the shirt number */
+.player-icon {
+  width: 32px;
+  height: 32px;
+  flex-shrink: 0; /* never squash the circle */
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  font-family: var(--font-display);
+  font-weight: var(--display-weight);
+  font-size: 13px;
+}
+
+/* Photos and badges: laid exactly over the number/initials.
+   position: absolute + inset: 0 = "fill the parent completely".
+   The parent needs position: relative to be the frame. */
+.player-icon,
+.crest {
+  position: relative;
+}
+
+.player-icon img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover; /* fill the circle, cropping instead of squashing */
+  object-position: top; /* keep faces in view (most photos are head-and-shoulders) */
+  border-radius: 50%;
+  background: var(--panel); /* hides the number behind see-through photos */
+}
+
+/* A real badge replaces the placeholder shield completely */
+.crest img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: contain; /* show the whole badge, never cropped */
+}
+
+/* :has(img) = "a crest that CONTAINS an image". When the badge
+   loaded, hide the placeholder: no shield colour, invisible initials.
+   (If the badge failed, the image was removed, so this rule stops
+   matching and the placeholder comes back by itself.) */
+.team-tab.home .crest:has(img),
+.team-tab.away .crest:has(img) {
+  background: none;
+  color: transparent;
+}
+
+.player.home .player-icon { background: var(--home); color: var(--on-home); }
+.player.away .player-icon { background: var(--away); color: var(--on-away); }
+
+.player-name {
+  flex: 1; /* take the space between icon and position */
+  font-size: 14px;
+}
+
+/* "On 64'" under a substitute's name */
+.player-name small {
+  display: block; /* its own line */
+  font-size: 11px;
+  color: var(--muted);
+}
+
+/* "STARTING XI" / "SUBSTITUTES" between the players */
+.list-heading {
+  display: block;
+  margin: 14px 0 6px 8px;
+}
+
+.list-heading:first-child {
+  margin-top: 0;
+}
+
+/* The data credit at the bottom of the stats panel */
+.credit {
+  margin: 30px 0 0;
+  font-size: 11px;
+  color: var(--muted);
+  letter-spacing: 0.5px;
+}
+
+/* ---------- Stats panel ---------- */
+.stats {
+  padding: 22px;
+  overflow-y: auto;
+}
+
+/* Heading with a thin line running to the right edge, like the
+   poster's "STREETS OF ST. PETE ————" */
+.stats h2,
+.teams h2 {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  letter-spacing: 1.5px;
+  text-transform: uppercase;
+  margin: 0 0 22px;
+}
+
+.stats h2::after,
+.teams h2::after {
+  content: "";
+  flex: 1;
+  height: 1px;
+  background: var(--border);
+}
+
+.stat {
+  margin-bottom: 22px;
+}
+
+/* Three columns: home number | label | away number. Like the top
+   bar, "1fr auto 1fr" gives both numbers EQUAL columns, so the label
+   is always in the exact middle, whatever the numbers' widths
+   ("2.43" vs "1.2"). */
+.stat-row {
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
+  align-items: center;
+  font-size: var(--stat-size);
+  margin-bottom: 8px;
+}
+
+.stat-row > :first-child {
+  justify-self: start; /* home number on the left */
+}
+
+.stat-row > :last-child {
+  justify-self: end; /* away number on the right */
+}
+
+/* The label in the middle. A long one ("Expected goals (xG)") can
+   wrap onto 2 lines next to wide numbers: text-align keeps BOTH
+   lines centred, and the padding keeps it off the numbers. */
+.stat-row > .label {
+  text-align: center;
+  padding: 0 8px;
+}
+
+/* Small uppercase labels (with a pill outline in some themes) */
+.label {
+  color: var(--muted);
+  font-size: 12px;
+  text-transform: uppercase;
+  letter-spacing: 1.5px;
+  border: var(--label-border);
+  border-radius: 999px;
+  padding: var(--label-padding);
+}
+
+/* The bar: away colour behind, home colour on top.
+   The home part's width = the home team's share. */
+.bar {
+  height: 3px;
+  background: var(--data-away);
+  border-radius: 3px;
+  overflow: hidden;
+}
+
+.bar-home {
+  height: 100%;
+  background: var(--data-home);
+}
+
+/* Heat legend: shows the colour scale the heatmap will use */
+.legend {
+  margin-top: 30px;
+  /* Centre the "HEAT" pill, like the stat pills, which sit in the
+     middle between the home and away numbers */
+  text-align: center;
+}
+
+/* One row per team: short name, then its bar */
+.legend-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-top: 8px; /* same 8px gap under the label as the stats */
+}
+
+.legend-team {
+  width: 28px;
+  font-size: 12px;
+  color: var(--muted);
+  text-align: left;
+}
+
+/* The same scale as the hills (js/heatmap.js, teamScale):
+     pale   = the team colour 70% of the way to white
+     middle = the team colour itself
+     deep   = the team colour at 40% brightness (60% black)
+   color-mix() blends two colours in CSS, like lerp() in p5. */
+.legend-bar {
+  flex: 1; /* take the rest of the row */
+  height: 8px;
+  border-radius: 999px;
+  border: 1px solid var(--border); /* so the pale end shows on white */
+}
+.legend-bar.home {
+  background: linear-gradient(
+    90deg,
+    color-mix(in srgb, var(--data-home) 30%, white),
+    var(--data-home),
+    color-mix(in srgb, var(--data-home) 40%, black)
+  );
+}
+.legend-bar.away {
+  background: linear-gradient(
+    90deg,
+    color-mix(in srgb, var(--data-away) 30%, white),
+    var(--data-away),
+    color-mix(in srgb, var(--data-away) 40%, black)
+  );
+}
+
+.legend-ends {
+  display: flex;
+  justify-content: space-between;
+  margin-top: 6px;
+  padding-left: 36px; /* line up with the bars, past the team names */
+  font-size: 12px;
+  color: var(--muted);
+}
+
+/* ---------- Timeline ---------- */
+.timeline {
+  display: flex;
+  align-items: center;
+  gap: 20px;
+  padding: 10px 20px;
+}
+
+/* Round play/pause button */
+.play-button {
+  width: 38px;
+  height: 38px;
+  flex-shrink: 0;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  border: 1px solid var(--border);
+  background: transparent;
+  color: var(--text);
+  cursor: pointer;
+}
+
+.play-button svg {
+  width: 14px;
+  height: 14px;
+  fill: currentColor; /* = the button's text colour */
+}
+
+/* Show the pause icon while playing, the play icon while paused */
+.play-button .icon-pause { display: none; }
+.play-button.playing .icon-pause { display: block; }
+.play-button.playing .icon-play { display: none; }
+
+.timeline-body {
+  flex: 1;
+  min-width: 0;
+}
+
+/* The rows above and below the slider. Inset by 6px on each side =
+   half the slider knob, so 0% and 100% line up with where the
+   knob's centre can actually go. */
+.timeline-row {
+  position: relative;
+  margin: 0 6px;
+  height: 14px;
+}
+
+/* --- The slider ---
+   Browsers draw sliders their own way, so first we switch that off
+   (appearance: none), then draw our own: a 2px line, filled up to
+   --progress (set by timeline.js) in the text colour. */
+#time-slider {
+  appearance: none;
+  -webkit-appearance: none;
+  display: block;
+  width: 100%;
+  height: 2px;
+  margin: 6px 0;
+  background: linear-gradient(
+    to right,
+    var(--text) var(--progress, 0%),
+    var(--border) var(--progress, 0%)
+  );
+  outline: none;
+  cursor: pointer;
+}
+
+/* The knob. Chrome/Safari/Edge and Firefox each need their own rule */
+#time-slider::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  background: var(--text);
+  border: 2px solid var(--panel);
+}
+
+#time-slider::-moz-range-thumb {
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  background: var(--text);
+  border: 2px solid var(--panel);
+}
+
+#time-slider::-moz-range-track {
+  background: transparent; /* let our gradient show */
+}
+
+/* --- Periods under the track: thin divider + name --- */
+.period {
+  position: absolute; /* left + width set by timeline.js */
+  top: 0;
+  border-left: 1px solid var(--border);
+  padding: 2px 0 0 6px;
+  border-radius: 0;
+  font-size: 10px;
+  white-space: nowrap;
+  overflow: hidden;
+}
+
+/* --- Goal dots above the track --- */
+.goal-dot {
+  position: absolute; /* left set by timeline.js */
+  top: 2px;
+  width: 10px;
+  height: 10px;
+  padding: 0;
+  border-radius: 50%;
+  border: 2px solid var(--panel);
+  transform: translateX(-50%); /* centre the dot on its moment */
+  cursor: pointer;
+}
+
+/* In the colour of the team that scored: the same red (Argentina) and
+   blue (France) as the pitch and the stat bars */
+.goal-dot.home { background: var(--data-home); }
+.goal-dot.away { background: var(--data-away); }
+
+.goal-dot:hover {
+  transform: translateX(-50%) scale(1.4);
+}
+
+/* --- Card ticks above the track: a tiny upright card --- */
+.card-tick {
+  position: absolute; /* left set by timeline.js */
+  top: 1px;
+  width: 7px;
+  height: 11px;
+  padding: 0;
+  border: none;
+  border-radius: 1px;
+  transform: translateX(-50%);
+  cursor: pointer;
+}
+
+.card-tick:hover {
+  transform: translateX(-50%) scale(1.4);
+}
+
+/* The same yellow and red as the cards on the pitch.
+   Used for the timeline ticks and the icons on the player card. */
+.yellow { background: #ffd400; }
+.red { background: #e10600; }
+
+/* Little cards on the player card */
+.card-icon {
+  display: inline-block;
+  width: 10px;
+  height: 14px;
+  margin-left: 3px;
+  border-radius: 1px;
+  vertical-align: middle;
+}
+
+/* --- Speed menu --- */
+.speed {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.speed select {
+  background: var(--panel);
+  color: var(--text);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 4px 6px;
+  font: inherit;
+  font-size: 13px;
+  cursor: pointer;
+}
+
+/* The list that drops open is drawn by the browser, not the page,
+   so it doesn't follow our styles on its own. Give each option the
+   theme's colours explicitly. */
+.speed select option {
+  background: var(--panel);
+  color: var(--text);
+}
+
+
+/* =============================================================
+   THEME-ONLY SHAPES
+   Variables can't change everything. For shapes that only one
+   theme has, write a rule that only applies to that theme.
+   ============================================================= */
+
+/* Trackday: the logo becomes a black tab, like the badge at the
+   top of the poster. */
+body[data-theme="trackday"] .logo {
+  background: #121214;
+  color: #ffffff;
+  border-left: none;
+  padding: 8px 18px;
+  border-radius: 0 0 14px 14px;
+  margin-top: -10px; /* pull it up so it hangs from the top */
+}
+
+/* Trackday: the top bar is a card too */
+body[data-theme="trackday"] .topbar {
+  background-color: var(--panel);
+  border-radius: var(--radius);
+}
+
+/* Light + Dark: no boxes around the scoreboard, just a hairline
+   under the whole top bar, and big condensed numbers. */
+body[data-theme="light"] .topbar,
+body[data-theme="dark"] .topbar {
+  border-bottom: 1px solid var(--border);
+  padding: 4px 4px 14px;
+}
+
+body[data-theme="light"] .logo,
+body[data-theme="dark"] .logo {
+  font-size: 30px;
+  letter-spacing: 0.5px;
+  padding-left: 12px; /* gap between the red bar and the letters */
+}
+
+body[data-theme="light"] .score,
+body[data-theme="dark"] .score {
+  border: none;
+  font-size: 40px;
+  letter-spacing: 1px;
+}
+
+body[data-theme="light"] .minute,
+body[data-theme="dark"] .minute {
+  font-size: 40px;
+}
+
+/* Team names: small, spaced-out capitals in the plain font */
+body[data-theme="light"] .scoreboard .team,
+body[data-theme="dark"] .scoreboard .team {
+  font-family: var(--font-text);
+  font-size: 13px;
+  font-weight: 500;
+  letter-spacing: 2px;
+  color: var(--text);
+}
+
+/* Square-ish team tabs, matching the crisp corners */
+body[data-theme="light"] .team-tab,
+body[data-theme="dark"] .team-tab,
+body[data-theme="light"] .player,
+body[data-theme="dark"] .player {
+  border-radius: var(--radius);
+}
